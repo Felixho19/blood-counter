@@ -54,6 +54,7 @@
   #bigPreview { text-align: center; min-height: 1.4em; opacity: .8; }
   #bigStep button { flex: 1; border: 0; border-radius: 999px; padding: .7rem; background: #444; color: #fff; font-size: 1rem; }
   #bigStep button.ok { background: #2e7d32; }
+  #bigStep button.ok:disabled { background: #3a3a3a; color: #777; cursor: not-allowed; }
   #history { position: fixed; inset: 0; z-index: 10; background: #111; color: #fff; display: none; flex-direction: column; padding: env(safe-area-inset-top) 1rem env(safe-area-inset-bottom); }
   #history.open { display: flex; }
   #history header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; gap: .5rem; }
@@ -382,6 +383,8 @@
     return n - cur;
   }
 
+  const bigOk = document.getElementById('bigOk');
+
   function refreshBig() {
     const action = big.mode === 'to' ? 'set' : big.sign > 0 ? 'add' : 'sub';
     document.querySelectorAll('#segAction button').forEach(b => b.classList.toggle('on', b.dataset.a === action));
@@ -390,9 +393,11 @@
     document.getElementById('bigNow').innerHTML = '<small>now</small>';
     document.getElementById('bigNow').append(String(state.scores[big.i]));
     const d = bigDelta();
-    if (d === null) { bigPreview.textContent = ''; return; }
+    if (d === null) { bigPreview.textContent = ''; bigOk.disabled = true; return; }   // nothing typed yet
     const next = Math.max(0, state.scores[big.i] + d);
-    bigPreview.textContent = next === state.scores[big.i] ? 'No change' : state.scores[big.i] + ' → ' + next;
+    const changed = next !== state.scores[big.i];
+    bigPreview.textContent = changed ? state.scores[big.i] + ' → ' + next : 'No change';
+    bigOk.disabled = !changed;                    // Apply only lights up when it would actually change the score
   }
 
   function openBig(i, sign) {
@@ -406,7 +411,8 @@
   function closeBig() { bigBox.classList.remove('open'); }
   function applyBig() {
     const d = bigDelta();
-    if (d && Math.max(0, state.scores[big.i] + d) !== state.scores[big.i]) { buzz(30); change(big.i, d); flush(); }
+    if (d === null || Math.max(0, state.scores[big.i] + d) === state.scores[big.i]) return;   // unchanged/invalid: stay open
+    buzz(30); change(big.i, d); flush();
     closeBig();
   }
   document.querySelectorAll('#segAction button').forEach(b => b.addEventListener('click', () => {
