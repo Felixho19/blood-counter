@@ -214,6 +214,10 @@
   const bigPreview = document.getElementById('bigPreview');
   let big = { i: 0, sign: 1, mode: 'by' };
 
+  // Remember the last chosen by/to mode so frequent big changes need fewer taps
+  const MODE_KEY = 'blood-counter-mode';
+  let lastMode = localStorage.getItem(MODE_KEY) === 'to' ? 'to' : 'by';
+
   // Work out the change for the current dialog settings, or null if the input is invalid.
   //  by: add/subtract N.   to: add up to N (only raises) / subtract down to N (only lowers).
   function bigDelta() {
@@ -237,7 +241,7 @@
 
   function openBig(i, sign) {
     flush();
-    big = { i, sign, mode: 'by' };
+    big = { i, sign, mode: lastMode };
     bigBox.classList.toggle('flip', i === 0);
     bigInput.value = '';
     refreshBig();
@@ -250,7 +254,7 @@
     closeBig();
   }
   document.querySelectorAll('#segSign button').forEach(b => b.addEventListener('click', () => { big.sign = Number(b.dataset.v); refreshBig(); }));
-  document.querySelectorAll('#segMode button').forEach(b => b.addEventListener('click', () => { big.mode = b.dataset.v; refreshBig(); }));
+  document.querySelectorAll('#segMode button').forEach(b => b.addEventListener('click', () => { big.mode = lastMode = b.dataset.v; localStorage.setItem(MODE_KEY, lastMode); refreshBig(); }));
   document.getElementById('bigCancel').addEventListener('click', closeBig);
   document.getElementById('bigOk').addEventListener('click', applyBig);
 

@@ -14,6 +14,7 @@ A minimal two-player life/blood counter for one phone, built as an installable P
 - **Tap to change.** In each half, tap the **right** side to add 1 and the **left** side to subtract 1. (The top half is upside down, so its right side is on your left.)
 - **Hold for big changes.** Press and hold either side for half a second to open a number box. Pick **Add** or **Subtract** and **by** or **to**, enter a number on the on-screen keypad (phone layout, with **C** to clear and ⌫ to delete), and tap **Apply**. A live preview shows the result (for example `10 → 30`). It is logged as a single history entry, and the top player's box is rotated to face them.
   - **Desktop keyboard:** while the box is open, the number keys (top row or numpad) type digits automatically. Backspace deletes, Delete clears, Enter applies, Esc cancels, and `+` / `-` switch between Add and Subtract.
+  - **Remembered choice:** the app remembers whether you last used **by** or **to**, even after closing it, so repeated big changes need fewer taps. Add/Subtract still starts from the side you held.
   - **by**: add or subtract that amount. *Subtract by 4* takes 4 off.
   - **to**: move the score to that target. *Add to 30* only raises it and *Subtract to 12* only lowers it. If the score is already past the target, the preview says *No change* and nothing happens.
 - **Starts at 0 and never goes below 0.**
