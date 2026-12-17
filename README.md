@@ -6,7 +6,7 @@ A minimal two-player life/blood counter for one phone, built as an installable P
 
 | Counting | History |
 | :---: | :---: |
-| <img src="docs/screenshot-main.png" width="260" alt="Two counters, red on top (upside down for the player opposite) and blue on the bottom, with a +3 pending badge"> | <img src="docs/screenshot-history.png" width="260" alt="History list of confirmed changes"> |
+| <img src="docs/screenshot-main.png" width="260" alt="Two counters, red on top (upside down for the player opposite) and blue on the bottom, with a +3 pending badge"> | <img src="docs/screenshot-history.png" width="260" alt="History shown as two parallel timelines, one per player"> |
 
 ## Features
 
@@ -22,7 +22,7 @@ A minimal two-player life/blood counter for one phone, built as an installable P
   - If the other player taps first, the first player's edit is confirmed immediately.
   - Taps that cancel out (+1 then -1) leave no entry.
   - Closing or backgrounding the app confirms any pending edit.
-- **History.** The **History** button shows every confirmed change, newest first: who, how much, their new total and the time. It keeps the last 200 changes. **Undo last** reverses the most recent change.
+- **History as two timelines.** The **History** button shows one vertical lane per player (Red on the left, Blue on the right), newest at the top. Each confirmed change is a dot in its player's lane with the change, the new total and the time, so you can see at a glance who did what and in what order. Rows are in order, not to time scale. It keeps the last 200 changes. **Undo last** reverses the most recent change.
 - **Reset.** Sets both counters to 0 and clears history, after a confirmation prompt.
 - **Remembers state.** Scores and history are saved in the browser (`localStorage`), so reloading or closing the app keeps them.
 - **Works offline** and **keeps the screen awake** while the app is open (wake lock, iOS 16.4+).
