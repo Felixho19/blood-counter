@@ -309,7 +309,7 @@
   function closeBig() { bigBox.classList.remove('open'); }
   function applyBig() {
     const d = bigDelta();
-    if (d) { buzz(30); change(big.i, d); flush(); }
+    if (d && Math.max(0, state.scores[big.i] + d) !== state.scores[big.i]) { buzz(30); change(big.i, d); flush(); }
     closeBig();
   }
   document.querySelectorAll('#segAction button').forEach(b => b.addEventListener('click', () => {
@@ -360,6 +360,7 @@
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('click', () => {
       if (held) { held = false; return; }     // the hold already opened the dialog
+      if (sign < 0 && state.scores[i] === 0) return;   // can't go below 0: not a valid tap, no buzz
       buzz(15);
       change(i, sign);
     });
