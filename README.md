@@ -6,12 +6,13 @@ A minimal two-player life/blood counter for one phone, built as an installable P
 
 | Counting | History |
 | :---: | :---: |
-| <img src="docs/screenshot-main.png" width="260" alt="Two counters, red on top (upside down for the player opposite) and blue on the bottom, with a +3 pending badge"> | <img src="docs/screenshot-history.png" width="260" alt="History shown as two parallel timelines, one per player"> |
+| <img src="docs/screenshot-main.png" width="260" alt="Two counters, orange on top (upside down for the player opposite) and teal on the bottom, with a +3 pending badge"> | <img src="docs/screenshot-history.png" width="260" alt="History shown as two parallel timelines, one per player"> |
 
 ## Features
 
-- **Two players, one screen.** The screen is split into a red half and a blue half. The top half is rotated 180° so the player sitting opposite can read it.
+- **Two players, one screen.** The screen is split into an orange half and a teal half, with very large digits that shrink automatically for long numbers (up to 5 digits). The top half is rotated 180° so the player sitting opposite can read it.
 - **Tap to change.** In each half, tap the **right** side to add 1 and the **left** side to subtract 1. (The top half is upside down, so its right side is on your left.)
+- **Webcam-friendly colours.** Orange and teal were chosen to read well on a video call: pure saturated red tends to smear and bleed under video compression, so it is avoided. The digits are heavy, off-white (not pure white, to limit glare and exposure swings), on mid-tone backgrounds, and the two colours stay easy to tell apart.
 - **Hold for big changes.** Press and hold either side for half a second to open a number box. Choose **Add by**, **Subtract by** or **Set to**, enter a number on the on-screen keypad (phone layout, with **C** to clear and ⌫ to delete), and tap **Apply**. A live preview shows the result (for example `10 → 30`). It is logged as a single history entry, and the top player's box is rotated to face them.
   - **Desktop keyboard:** while the box is open, the number keys (top row or numpad) type digits automatically. Backspace deletes, Delete clears, Enter applies, Esc cancels, and `+` / `-` switch between Add by and Subtract by.
   - **Remembered choice:** if you last used **Set to**, the box opens on it next time, even after closing the app, so repeated big jumps need fewer taps. Otherwise it opens on Add by or Subtract by, matching the side you held.
@@ -22,7 +23,7 @@ A minimal two-player life/blood counter for one phone, built as an installable P
   - If the other player taps first, the first player's edit is confirmed immediately.
   - Taps that cancel out (+1 then -1) leave no entry.
   - Closing or backgrounding the app confirms any pending edit.
-- **History as two timelines.** The **History** button shows one vertical lane per player (Red on the left, Blue on the right), newest at the top. Each confirmed change is a dot in its player's lane with the change, the new total and the time, so you can see at a glance who did what and in what order. Rows are in order, not to time scale. It keeps the last 200 changes. **Undo last** reverses the most recent change.
+- **History as two timelines.** The **History** button shows one vertical lane per player (Orange on the left, Teal on the right), newest at the top. Each confirmed change is a dot in its player's lane with the change, the new total and the time, so you can see at a glance who did what and in what order. Rows are in order, not to time scale. It keeps the last 200 changes. **Undo last** reverses the most recent change.
 - **Haptics.** A short vibration on each tap, a longer one when an edit is confirmed or the number box opens, and a pulse on Undo. The **Vibrate: On/Off** button in the middle turns it off, and the choice is remembered.
   - **Android (Chrome):** uses the standard Vibration API.
   - **iPhone:** iOS has no Vibration API, so the app uses an unofficial trick (toggling a hidden switch input, Safari 17.4+) that gives a light tick. It only fires from a real tap, so it won't fire for the timed cases (edit confirmed, hold opens the box). It may not work on every iOS version.

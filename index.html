@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#b3261e">
+<meta name="theme-color" content="#161616">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -16,15 +16,15 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body { margin: 0; height: 100%; background: #111; font-family: system-ui, sans-serif; overflow: hidden; touch-action: manipulation; }
   .app { display: flex; flex-direction: column; height: 100%; }
-  .player { position: relative; flex: 1; display: flex; color: #fff; }
-  .player.p1 { background: #b3261e; transform: rotate(180deg); } /* top player faces the other way */
-  .player.p2 { background: #1e5bb3; }
+  .player { position: relative; flex: 1; display: flex; color: #f4f4f4; }
+  .player.p1 { background: #b45309; transform: rotate(180deg); } /* top player faces the other way */
+  .player.p2 { background: #0e7490; }
   .zone { flex: 1; display: flex; align-items: center; cursor: pointer; font-size: 3rem; opacity: .5; padding: 0 8vw; }
   .zone.dec { justify-content: flex-start; }
   .zone.inc { justify-content: flex-end; }
   .zone { -webkit-touch-callout: none; }
   .zone:active { background: rgba(255,255,255,.12); }
-  .count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22vmin; font-weight: 700; pointer-events: none; }
+  .count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(calc(var(--fs, 42) * 1vmin), calc(var(--fs, 42) * .85vh)); font-weight: 800; letter-spacing: -.02em; pointer-events: none; }
   .pending { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; font-size: 7vmin; font-weight: 600; opacity: 0; transition: opacity .15s; pointer-events: none; }
   .pending.show { opacity: .9; }
   .divider { height: 3px; background: #000; }
@@ -35,7 +35,7 @@
   #bigStep .box { background: #222; color: #fff; border-radius: 1rem; display: flex; flex-direction: column; }
   #bigStep.flip .box { transform: rotate(180deg); }   /* top player's dialog faces them */
   #bigStep h3 { margin: 0; font-size: 1.1rem; }
-  #bigStep input { font-size: 2rem; width: 100%; padding: .5rem; border-radius: .5rem; border: 2px solid #555; background: #111; color: #fff; text-align: center; user-select: text; -webkit-user-select: text; }
+  #bigStep input { font-size: 2.4rem; font-weight: 700; width: 100%; padding: .5rem; border-radius: .5rem; border: 2px solid #555; background: #111; color: #fff; text-align: center; user-select: text; -webkit-user-select: text; }
   #bigStep .row { display: flex; gap: .5rem; }
   #bigStep .seg { display: flex; background: #111; border-radius: 999px; padding: 3px; gap: 3px; }
   #bigStep .seg button { padding: .5rem .2rem; background: transparent; font-size: .85rem; }
@@ -43,7 +43,7 @@
   #bigStep .box { max-height: 96vh; overflow-y: auto; padding: 1rem; gap: .7rem; width: min(88vw, 340px); }
   #bigStep input { caret-color: transparent; }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
-  #bigStep .pad button { border-radius: .75rem; padding: .8rem 0; font-size: 1.5rem; background: #333; }
+  #bigStep .pad button { border-radius: .75rem; padding: .8rem 0; font-size: 1.9rem; font-weight: 600; background: #333; }
   #bigStep .pad button:active { background: #555; }
   #bigPreview { text-align: center; min-height: 1.4em; opacity: .8; }
   #bigStep button { flex: 1; border: 0; border-radius: 999px; padding: .7rem; background: #444; color: #fff; font-size: 1rem; }
@@ -72,9 +72,9 @@
   /* Short portrait screens (small phones): tighten the keypad */
   @media (max-height: 700px) {
     #bigStep .box { padding: .75rem; gap: .5rem; }
-    #bigStep input { font-size: 1.6rem; padding: .3rem; }
+    #bigStep input { font-size: 1.9rem; padding: .3rem; }
     #bigStep .pad { gap: .35rem; }
-    #bigStep .pad button { padding: .5rem 0; font-size: 1.25rem; }
+    #bigStep .pad button { padding: .5rem 0; font-size: 1.5rem; }
     #bigStep .row button { padding: .55rem; }
   }
   /* Landscape / very short screens: controls on the left, keypad on the right */
@@ -89,15 +89,15 @@
     #bigStep .pad { grid-area: pad; align-self: stretch; }
     #bigStep #bigPreview { grid-area: preview; min-height: 1.2em; }
     #bigStep .row { grid-area: row; }
-    #bigStep .pad button { padding: .3rem 0; font-size: 1.15rem; }
+    #bigStep .pad button { padding: .3rem 0; font-size: 1.35rem; }
   }
   /* Tablets (iPad): a larger box with bigger touch targets */
   @media (min-width: 700px) and (min-height: 740px) {
     #bigStep .box { width: 460px; padding: 1.5rem; gap: 1rem; }
     #bigStep h3 { font-size: 1.4rem; }
     #bigStep .seg button { font-size: 1.05rem; padding: .7rem .2rem; }
-    #bigStep input { font-size: 2.6rem; }
-    #bigStep .pad button { font-size: 2rem; padding: 1.1rem 0; }
+    #bigStep input { font-size: 3rem; }
+    #bigStep .pad button { font-size: 2.4rem; padding: 1.1rem 0; }
     #bigStep .row button { font-size: 1.2rem; padding: .9rem; }
     #bigPreview { font-size: 1.2rem; }
   }
@@ -153,8 +153,8 @@
 </div>
 <script>
   const KEY = 'blood-counter';
-  const NAMES = ['Red', 'Blue'];
-  const COLORS = ['#b3261e', '#1e5bb3'];
+  const NAMES = ['Orange', 'Teal'];
+  const COLORS = ['#fb923c', '#22d3ee'];   // lighter accents used for lines/borders on the dark history screen
   const MAX_HISTORY = 200;
 
   // State: { scores: [a, b], history: [{p, d, t}] } -- history is oldest first
@@ -204,7 +204,11 @@
   renderHaptics();
 
   function render() {
-    players.forEach((p, i) => p.querySelector('.count').textContent = state.scores[i]);
+    players.forEach((p, i) => {
+      const c = p.querySelector('.count'), t = String(state.scores[i]);
+      c.textContent = t;
+      c.style.setProperty('--fs', t.length <= 2 ? 42 : t.length === 3 ? 34 : t.length === 4 ? 26 : 20);   // shrink long numbers so they still fit
+    });
     save();
   }
 
