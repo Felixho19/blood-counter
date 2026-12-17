@@ -1,0 +1,63 @@
+# Simple Blood Counter
+
+A minimal two-player life/blood counter for one phone, built as an installable PWA. Plain HTML, CSS and JavaScript, with no build step and no dependencies.
+
+**Live app:** https://felixmhho.github.io/blood-counter/
+
+| Counting | History |
+| :---: | :---: |
+| <img src="docs/screenshot-main.png" width="260" alt="Two counters, red on top (upside down for the player opposite) and blue on the bottom, with a +3 pending badge"> | <img src="docs/screenshot-history.png" width="260" alt="History list of confirmed changes"> |
+
+## Features
+
+- **Two players, one screen.** The screen is split into a red half and a blue half. The top half is rotated 180° so the player sitting opposite can read it.
+- **Tap to change.** In each half, tap the **right** side to add 1 and the **left** side to subtract 1. (The top half is upside down, so its right side is on your left.)
+- **Starts at 0 and never goes below 0.**
+- **Grouped edits.** Taking 4 damage means tapping 4 times. The number changes live and a small badge under it shows the pending total (for example `-4`). After **1.5 seconds** without a tap, the taps are confirmed as a single history entry.
+  - If the other player taps first, the first player's edit is confirmed immediately.
+  - Taps that cancel out (+1 then -1) leave no entry.
+  - Closing or backgrounding the app confirms any pending edit.
+- **History.** The **History** button shows every confirmed change, newest first: who, how much, their new total and the time. It keeps the last 200 changes. **Undo last** reverses the most recent change.
+- **Reset.** Sets both counters to 0 and clears history, after a confirmation prompt.
+- **Remembers state.** Scores and history are saved in the browser (`localStorage`), so reloading or closing the app keeps them.
+- **Works offline** and **keeps the screen awake** while the app is open (wake lock, iOS 16.4+).
+
+## Install on iPhone
+
+1. Open the live app in **Safari**.
+2. Tap **Share**, then **Add to Home Screen**.
+3. Launch it from the new icon. It opens full screen like a native app.
+
+On Android (Chrome), use the menu, then **Install app**.
+
+Tip: iOS ignores the manifest's orientation setting, so turn on portrait lock if the layout rotates.
+
+## Project layout
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole app: markup, styles and logic |
+| `manifest.webmanifest` | PWA metadata: name, icons, standalone display |
+| `sw.js` | Service worker: network-first with an offline cache fallback |
+| `icon.svg`, `icon-*.png` | App icons, including a maskable one for Android |
+| `docs/` | README screenshots |
+
+## Run locally
+
+Service workers need `http://localhost` or HTTPS, so serve the folder instead of opening the file directly:
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+## Deploying
+
+The site is served by GitHub Pages from the `main` branch root. Push to `main` and it redeploys in about a minute.
+
+When you change any app file, bump `CACHE` in `sw.js` (for example `blood-counter-v5`) so old caches are cleared. The service worker is network-first and the page reloads itself when a new version takes over, so updates appear on refresh.
+
+## Notes
+
+- The screenshots show demo data and were captured with headless Chrome at iPhone size.
+- Counter values are stored per browser. The Safari tab and the installed Home Screen app each have their own storage.
