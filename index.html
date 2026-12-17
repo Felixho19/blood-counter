@@ -38,7 +38,7 @@
   #bigStep input { font-size: 2rem; width: 100%; padding: .5rem; border-radius: .5rem; border: 2px solid #555; background: #111; color: #fff; text-align: center; user-select: text; -webkit-user-select: text; }
   #bigStep .row { display: flex; gap: .5rem; }
   #bigStep .seg { display: flex; background: #111; border-radius: 999px; padding: 3px; gap: 3px; }
-  #bigStep .seg button { padding: .5rem; background: transparent; }
+  #bigStep .seg button { padding: .5rem .2rem; background: transparent; font-size: .85rem; }
   #bigStep .seg button.on { background: #555; font-weight: 700; }
   #bigStep .box { max-height: 96vh; overflow-y: auto; padding: 1rem; gap: .7rem; width: min(88vw, 340px); }
   #bigStep input { caret-color: transparent; }
@@ -84,8 +84,9 @@
 <div id="bigStep">
   <div class="box">
     <h3 id="bigTitle"></h3>
-    <div class="seg" id="segSign"><button data-v="1">Add</button><button data-v="-1">Subtract</button></div>
-    <div class="seg" id="segMode"><button data-v="by">by</button><button data-v="to">to</button></div>
+    <div class="seg" id="segAction">
+      <button data-a="add">Add by</button><button data-a="sub">Subtract by</button><button data-a="set">Set to</button>
+    </div>
     <input id="bigInput" type="text" readonly inputmode="none" placeholder="Amount" aria-label="Amount">
     <div class="pad" id="bigPad">
       <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
@@ -230,9 +231,8 @@
   }
 
   function refreshBig() {
-    document.getElementById('segSign').style.display = big.mode === 'to' ? 'none' : '';
-    document.querySelectorAll('#segSign button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === big.sign));
-    document.querySelectorAll('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === big.mode));
+    const action = big.mode === 'to' ? 'set' : big.sign > 0 ? 'add' : 'sub';
+    document.querySelectorAll('#segAction button').forEach(b => b.classList.toggle('on', b.dataset.a === action));
     document.getElementById('bigTitle').textContent = NAMES[big.i] + ' (now ' + state.scores[big.i] + ')';
     const d = bigDelta();
     if (d === null) { bigPreview.textContent = ''; return; }
@@ -254,8 +254,14 @@
     if (d) { change(big.i, d); flush(); }
     closeBig();
   }
-  document.querySelectorAll('#segSign button').forEach(b => b.addEventListener('click', () => { big.sign = Number(b.dataset.v); refreshBig(); }));
-  document.querySelectorAll('#segMode button').forEach(b => b.addEventListener('click', () => { big.mode = lastMode = b.dataset.v; localStorage.setItem(MODE_KEY, lastMode); refreshBig(); }));
+  document.querySelectorAll('#segAction button').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.a;
+    big.mode = a === 'set' ? 'to' : 'by';
+    if (a !== 'set') big.sign = a === 'add' ? 1 : -1;
+    lastMode = big.mode;
+    localStorage.setItem(MODE_KEY, lastMode);
+    refreshBig();
+  }));
   document.getElementById('bigCancel').addEventListener('click', closeBig);
   document.getElementById('bigOk').addEventListener('click', applyBig);
 

@@ -12,11 +12,11 @@ A minimal two-player life/blood counter for one phone, built as an installable P
 
 - **Two players, one screen.** The screen is split into a red half and a blue half. The top half is rotated 180° so the player sitting opposite can read it.
 - **Tap to change.** In each half, tap the **right** side to add 1 and the **left** side to subtract 1. (The top half is upside down, so its right side is on your left.)
-- **Hold for big changes.** Press and hold either side for half a second to open a number box. Pick **by** or **to** (and **Add** or **Subtract** for *by*), enter a number on the on-screen keypad (phone layout, with **C** to clear and ⌫ to delete), and tap **Apply**. A live preview shows the result (for example `10 → 30`). It is logged as a single history entry, and the top player's box is rotated to face them.
-  - **Desktop keyboard:** while the box is open, the number keys (top row or numpad) type digits automatically. Backspace deletes, Delete clears, Enter applies, Esc cancels, and `+` / `-` switch between Add and Subtract in *by* mode.
-  - **Remembered choice:** the app remembers whether you last used **by** or **to**, even after closing it, so repeated big changes need fewer taps. For *by*, Add/Subtract still starts from the side you held.
-  - **by**: add or subtract that amount. *Subtract by 4* takes 4 off.
-  - **to**: set the score to exactly that number, whether that raises or lowers it. The Add/Subtract choice is hidden in this mode. The history logs the difference.
+- **Hold for big changes.** Press and hold either side for half a second to open a number box. Choose **Add by**, **Subtract by** or **Set to**, enter a number on the on-screen keypad (phone layout, with **C** to clear and ⌫ to delete), and tap **Apply**. A live preview shows the result (for example `10 → 30`). It is logged as a single history entry, and the top player's box is rotated to face them.
+  - **Desktop keyboard:** while the box is open, the number keys (top row or numpad) type digits automatically. Backspace deletes, Delete clears, Enter applies, Esc cancels, and `+` / `-` switch between Add by and Subtract by.
+  - **Remembered choice:** if you last used **Set to**, the box opens on it next time, even after closing the app, so repeated big jumps need fewer taps. Otherwise it opens on Add by or Subtract by, matching the side you held.
+  - **Add by / Subtract by**: change the score by that amount. *Subtract by 4* takes 4 off.
+  - **Set to**: set the score to exactly that number, whether that raises or lowers it. The history logs the difference.
 - **Starts at 0 and never goes below 0.**
 - **Grouped edits.** Taking 4 damage means tapping 4 times. The number changes live and a small badge under it shows the pending total (for example `-4`). After **1.5 seconds** without a tap, the taps are confirmed as a single history entry.
   - If the other player taps first, the first player's edit is confirmed immediately.
