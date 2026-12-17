@@ -68,6 +68,18 @@
   .card .time { display: block; opacity: .5; font-size: .75rem; }
   #log .empty { display: block; text-align: center; opacity: .5; padding: 2rem 0; }
 
+  /* Reset confirmation pop-up */
+  #resetBox { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; }
+  #resetBox.open { display: flex; }
+  #resetBox .box { background: #222; color: #f4f4f4; border-radius: 1rem; padding: 1.5rem; width: min(86vw, 360px); display: flex; flex-direction: column; gap: 1rem; text-align: center; }
+  #resetBox h3 { margin: 0; font-size: 1.4rem; }
+  #resetBox p { margin: 0; opacity: .75; line-height: 1.35; }
+  #resetBox .row { display: flex; gap: .75rem; }
+  #resetBox button { flex: 1; border: 0; border-radius: 999px; padding: 1.1rem .5rem; font-size: 1.2rem; font-weight: 600; background: #444; color: #fff; }
+  #resetBox button.danger { background: #c2410c; }
+  #resetBox button:active { filter: brightness(1.25); }
+  @media (min-width: 700px) and (min-height: 740px) { #resetBox .box { width: 440px; padding: 2rem; } #resetBox h3 { font-size: 1.8rem; } #resetBox p { font-size: 1.2rem; } #resetBox button { font-size: 1.4rem; padding: 1.3rem .5rem; } }
+
   /* ---- Adapting the number box to other screen shapes ---- */
   /* Short portrait screens (small phones): tighten the keypad */
   @media (max-height: 700px) {
@@ -120,6 +132,16 @@
     <button id="historyBtn">History</button>
     <button id="reset">Reset</button>
     <button id="haptics" aria-pressed="true">Vibrate: On</button>
+  </div>
+</div>
+<div id="resetBox" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="box">
+    <h3 id="resetTitle">Reset game?</h3>
+    <p>Both counters go back to 0 and the history is cleared.</p>
+    <div class="row">
+      <button id="resetCancel">Cancel</button>
+      <button id="resetOk" class="danger">Reset</button>
+    </div>
   </div>
 </div>
 <div id="bigStep">
@@ -413,8 +435,23 @@
   document.getElementById('close').addEventListener('click', () => panel.classList.remove('open'));
   undoBtn.addEventListener('click', undo);
 
-  document.getElementById('reset').addEventListener('click', () => {
-    if (confirm('Reset both counters to 0 and clear history?')) { clearTimeout(timer); pending = null; state = { scores: [0, 0], history: [] }; render(); showPending(); }
+  // Reset uses an in-app pop-up (big buttons) instead of the browser's small confirm() dialog
+  const resetBox = document.getElementById('resetBox');
+  const closeReset = () => resetBox.classList.remove('open');
+  document.getElementById('reset').addEventListener('click', () => { flush(); buzz(20); resetBox.classList.add('open'); });
+  document.getElementById('resetCancel').addEventListener('click', closeReset);
+  document.getElementById('resetOk').addEventListener('click', () => {
+    clearTimeout(timer); pending = null;
+    state = { scores: [0, 0], history: [] };
+    render(); showPending(); closeReset(); buzz(40);
+  });
+  resetBox.addEventListener('click', e => { if (e.target === resetBox) closeReset(); });
+  document.addEventListener('keydown', e => {
+    if (!resetBox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeReset();
+    else if (e.key === 'Enter') document.getElementById('resetOk').click();
+    else return;
+    e.preventDefault();
   });
 
   render();
