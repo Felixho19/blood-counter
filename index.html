@@ -25,7 +25,21 @@
   .zone:active { background: rgba(255,255,255,.12); }
   .count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22vmin; font-weight: 700; pointer-events: none; }
   .divider { height: 3px; background: #000; }
-  #reset { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; border: 0; border-radius: 999px; padding: .5rem 1rem; background: #000a; color: #fff; font-size: .9rem; }
+  .controls { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; gap: .5rem; }
+  .controls button { border: 0; border-radius: 999px; padding: .5rem 1rem; background: #000a; color: #fff; font-size: .9rem; }
+  #history { position: fixed; inset: 0; z-index: 10; background: #111; color: #fff; display: none; flex-direction: column; padding: env(safe-area-inset-top) 1rem env(safe-area-inset-bottom); }
+  #history.open { display: flex; }
+  #history header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; gap: .5rem; }
+  #history h2 { margin: 0; font-size: 1.2rem; flex: 1; }
+  #history button { border: 0; border-radius: 999px; padding: .5rem 1rem; background: #333; color: #fff; font-size: .9rem; }
+  #history button:disabled { opacity: .4; }
+  #log { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+  #log li { display: flex; gap: .75rem; align-items: center; padding: .6rem .5rem; border-bottom: 1px solid #222; font-size: 1.05rem; }
+  #log .dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
+  #log .delta { font-weight: 700; width: 2.5rem; }
+  #log .total { flex: 1; opacity: .7; }
+  #log .time { opacity: .5; font-size: .85rem; }
+  #log .empty { justify-content: center; opacity: .5; border: 0; }
 </style>
 </head>
 <body>
@@ -39,25 +53,98 @@
     <div class="zone dec">−</div><div class="zone inc">+</div>
     <div class="count">0</div>
   </div>
-  <button id="reset">Reset</button>
+  <div class="controls">
+    <button id="historyBtn">History</button>
+    <button id="reset">Reset</button>
+  </div>
+</div>
+<div id="history">
+  <header>
+    <h2>History</h2>
+    <button id="undo">Undo last</button>
+    <button id="close">Close</button>
+  </header>
+  <ul id="log"></ul>
 </div>
 <script>
   const KEY = 'blood-counter';
-  const scores = JSON.parse(localStorage.getItem(KEY) || '[0,0]');
+  const NAMES = ['Red', 'Blue'];
+  const COLORS = ['#b3261e', '#1e5bb3'];
+  const MAX_HISTORY = 200;
+
+  // State: { scores: [a, b], history: [{p, d, t}] } -- history is oldest first
+  let state = { scores: [0, 0], history: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (Array.isArray(saved)) state.scores = saved;               // old format: just [a, b]
+    else if (saved && saved.scores) state = { scores: saved.scores, history: saved.history || [] };
+  } catch (e) {}
+
   const players = [...document.querySelectorAll('.player')];
+  const panel = document.getElementById('history');
+  const log = document.getElementById('log');
+  const undoBtn = document.getElementById('undo');
+
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
   function render() {
-    players.forEach((p, i) => p.querySelector('.count').textContent = scores[i]);
-    localStorage.setItem(KEY, JSON.stringify(scores));
+    players.forEach((p, i) => p.querySelector('.count').textContent = state.scores[i]);
+    save();
+  }
+
+  function change(i, d) {
+    const next = Math.max(0, state.scores[i] + d);
+    if (next === state.scores[i]) return;                         // already at 0, nothing changed
+    state.history.push({ p: i, d: next - state.scores[i], t: Date.now() });
+    if (state.history.length > MAX_HISTORY) state.history.shift();
+    state.scores[i] = next;
+    render();
+  }
+
+  function undo() {
+    const last = state.history.pop();
+    if (!last) return;
+    state.scores[last.p] -= last.d;
+    render();
+    renderLog();
+  }
+
+  function renderLog() {
+    // Show running totals: walk back from the current score
+    const running = [...state.scores];
+    const rows = [];
+    for (let k = state.history.length - 1; k >= 0; k--) {
+      const h = state.history[k];
+      rows.push({ ...h, total: running[h.p] });
+      running[h.p] -= h.d;
+    }
+    log.innerHTML = '';
+    if (!rows.length) {
+      log.innerHTML = '<li class="empty">No changes yet</li>';
+    }
+    rows.forEach(r => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="dot"></span><span class="delta"></span><span class="total"></span><span class="time"></span>';
+      li.querySelector('.dot').style.background = COLORS[r.p];
+      li.querySelector('.delta').textContent = (r.d > 0 ? '+' : '') + r.d;
+      li.querySelector('.total').textContent = NAMES[r.p] + ' → ' + r.total;
+      li.querySelector('.time').textContent = new Date(r.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      log.appendChild(li);
+    });
+    undoBtn.disabled = !state.history.length;
   }
 
   players.forEach((p, i) => {
-    p.querySelector('.inc').addEventListener('click', () => { scores[i]++; render(); });
-    p.querySelector('.dec').addEventListener('click', () => { scores[i] = Math.max(0, scores[i] - 1); render(); });
+    p.querySelector('.inc').addEventListener('click', () => change(i, 1));
+    p.querySelector('.dec').addEventListener('click', () => change(i, -1));
   });
 
+  document.getElementById('historyBtn').addEventListener('click', () => { renderLog(); panel.classList.add('open'); });
+  document.getElementById('close').addEventListener('click', () => panel.classList.remove('open'));
+  undoBtn.addEventListener('click', undo);
+
   document.getElementById('reset').addEventListener('click', () => {
-    if (confirm('Reset both counters to 0?')) { scores[0] = scores[1] = 0; render(); }
+    if (confirm('Reset both counters to 0 and clear history?')) { state = { scores: [0, 0], history: [] }; render(); }
   });
 
   render();
