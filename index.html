@@ -68,6 +68,11 @@
   .card .time { display: block; opacity: .5; font-size: .75rem; }
   #log .empty { display: block; text-align: center; opacity: .5; padding: 2rem 0; }
 
+  /* Soft dark fade behind the iPhone status bar (time, battery, network) so it stays readable over the colours.
+     Height is 0 wherever there is no top inset (desktop, Android), so it only appears on notched iPhones. */
+  body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) * 1.5); z-index: 5; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,.3) 55%, rgba(0,0,0,0) 100%); }
+
   /* Reset confirmation pop-up */
   #resetBox { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; }
   #resetBox.open { display: flex; }
