@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blood Counter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Blood Counter</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body { margin: 0; height: 100%; background: #111; font-family: system-ui, sans-serif; overflow: hidden; touch-action: manipulation; }
+  .app { display: flex; flex-direction: column; height: 100%; }
+  .player { position: relative; flex: 1; display: flex; color: #fff; }
+  .player.p1 { background: #b3261e; transform: rotate(180deg); } /* top player faces the other way */
+  .player.p2 { background: #1e5bb3; }
+  .zone { flex: 1; display: flex; align-items: center; cursor: pointer; font-size: 3rem; opacity: .5; padding: 0 8vw; }
+  .zone.dec { justify-content: flex-start; }
+  .zone.inc { justify-content: flex-end; }
+  .zone:active { background: rgba(255,255,255,.12); }
+  .count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22vmin; font-weight: 700; pointer-events: none; }
+  .divider { height: 3px; background: #000; }
+  #reset { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; border: 0; border-radius: 999px; padding: .5rem 1rem; background: #000a; color: #fff; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="player p1" data-i="0">
+    <div class="zone dec">−</div><div class="zone inc">+</div>
+    <div class="count">0</div>
+  </div>
+  <div class="divider"></div>
+  <div class="player p2" data-i="1">
+    <div class="zone dec">−</div><div class="zone inc">+</div>
+    <div class="count">0</div>
+  </div>
+  <button id="reset">Reset</button>
+</div>
+<script>
+  const KEY = 'blood-counter';
+  const scores = JSON.parse(localStorage.getItem(KEY) || '[0,0]');
+  const players = [...document.querySelectorAll('.player')];
+
+  function render() {
+    players.forEach((p, i) => p.querySelector('.count').textContent = scores[i]);
+    localStorage.setItem(KEY, JSON.stringify(scores));
+  }
+
+  players.forEach((p, i) => {
+    p.querySelector('.inc').addEventListener('click', () => { scores[i]++; render(); });
+    p.querySelector('.dec').addEventListener('click', () => { scores[i] = Math.max(0, scores[i] - 1); render(); });
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    if (confirm('Reset both counters to 0?')) { scores[0] = scores[1] = 0; render(); }
+  });
+
+  render();
+
+  // Keep the screen awake while playing
+  let lock = null;
+  async function keepAwake() {
+    try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  keepAwake();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
