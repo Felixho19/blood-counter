@@ -56,16 +56,16 @@
   #history button:disabled { opacity: .4; }
   /* Two parallel timelines: one lane per player, rows are in order (not to time scale) */
   #lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding-bottom: .5rem; }
-  #lanes div { text-align: center; font-weight: 700; padding: .4rem 0; border-bottom: 3px solid var(--c); }
+  #lanes div { text-align: center; font-weight: 700; padding: .4rem 0; margin: 0 .4rem; border-bottom: 3px solid var(--c); border-radius: 2px; }
   #lanes small { display: block; font-weight: 400; opacity: .6; }
   #log { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
   #log li { display: grid; grid-template-columns: 1fr 1fr; }
-  .cell { position: relative; padding: .55rem .5rem .55rem 1.6rem; min-height: 3.2rem; }
-  .cell::before { content: ''; position: absolute; left: .75rem; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--c); opacity: .35; }
-  .cell .dot { position: absolute; left: .75rem; top: 1.1rem; width: .9rem; height: .9rem; margin-left: -.45rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #111; }
-  .cell .delta { font-weight: 700; font-size: 1.15rem; }
-  .cell .total { opacity: .7; margin-left: .4rem; }
-  .cell .time { display: block; opacity: .45; font-size: .75rem; }
+  .cell { position: relative; display: flex; justify-content: center; align-items: center; padding: .4rem 0; min-height: 3.8rem; }
+  .cell::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--c); opacity: .45; }
+  .card { position: relative; background: #1c1c1c; border: 2px solid var(--c); border-radius: .75rem; padding: .3rem .7rem; text-align: center; }
+  .card .delta { font-weight: 700; font-size: 1.15rem; }
+  .card .total { opacity: .7; margin-left: .4rem; }
+  .card .time { display: block; opacity: .5; font-size: .75rem; }
   #log .empty { display: block; text-align: center; opacity: .5; padding: 2rem 0; }
 </style>
 </head>
@@ -220,7 +220,7 @@
         cell.className = 'cell';
         cell.style.setProperty('--c', COLORS[p]);
         if (p === r.p) {
-          cell.innerHTML = '<span class="dot"></span><span class="delta"></span><span class="total"></span><span class="time"></span>';
+          cell.innerHTML = '<div class="card"><span class="delta"></span><span class="total"></span><span class="time"></span></div>';
           cell.querySelector('.delta').textContent = (r.d > 0 ? '+' : '') + r.d;
           cell.querySelector('.total').textContent = '→ ' + r.total;
           cell.querySelector('.time').textContent = new Date(r.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
