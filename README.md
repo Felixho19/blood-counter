@@ -23,6 +23,9 @@ A minimal two-player life/blood counter for one phone, built as an installable P
   - Taps that cancel out (+1 then -1) leave no entry.
   - Closing or backgrounding the app confirms any pending edit.
 - **History as two timelines.** The **History** button shows one vertical lane per player (Red on the left, Blue on the right), newest at the top. Each confirmed change is a dot in its player's lane with the change, the new total and the time, so you can see at a glance who did what and in what order. Rows are in order, not to time scale. It keeps the last 200 changes. **Undo last** reverses the most recent change.
+- **Haptics.** A short vibration on each tap, a longer one when an edit is confirmed or the number box opens, and a pulse on Undo. The **Vibrate: On/Off** button in the middle turns it off, and the choice is remembered.
+  - **Android (Chrome):** uses the standard Vibration API.
+  - **iPhone:** iOS has no Vibration API, so the app uses an unofficial trick (toggling a hidden switch input, Safari 17.4+) that gives a light tick. It only fires from a real tap, so it won't fire for the timed cases (edit confirmed, hold opens the box). It may not work on every iOS version.
 - **Reset.** Sets both counters to 0 and clears history, after a confirmation prompt.
 - **Remembers state.** Scores and history are saved in the browser (`localStorage`), so reloading or closing the app keeps them.
 - **Works offline** and **keeps the screen awake** while the app is open (wake lock, iOS 16.4+).
