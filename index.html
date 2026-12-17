@@ -13,7 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Simple Blood Counter</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  /* iOS Safari needs the -webkit- forms to stop long-press text selection and the copy / look-up callout */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   html, body { margin: 0; height: 100%; background: #111; font-family: system-ui, sans-serif; overflow: hidden; touch-action: manipulation; }
   .app { display: flex; flex-direction: column; height: 100%; }
   .player { position: relative; flex: 1; display: flex; color: #f4f4f4; }
@@ -415,6 +416,10 @@
     e.preventDefault();
   });
   bigBox.addEventListener('click', e => { if (e.target === bigBox) closeBig(); });
+
+  // Belt and braces: never start a text selection or show the long-press menu anywhere in the app
+  document.addEventListener('selectstart', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => e.preventDefault());
 
   // Each finger is tracked by its pointerId, so several fingers can tap at once (e.g. both players).
   // A tap counts on release; holding 0.5s opens the number box instead.

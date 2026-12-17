@@ -20,6 +20,7 @@ A minimal two-player life/blood counter for one phone, built as an installable P
   - **Add by / Subtract by**: change the score by that amount. *Subtract by 4* takes 4 off.
   - **Set to**: set the score to exactly that number, whether that raises or lowers it. The history logs the difference.
 - **Starts at 0 and never goes below 0.** Tapping or holding the subtract side at 0 does nothing: no change, no vibration and no number box.
+- **No text-selection menu.** Holding a button never selects text or shows the iOS copy / look-up menu (the app disables selection with the `-webkit-` rules iOS needs, and blocks the selection and context-menu events).
 - **Multi-touch.** Several fingers can tap at once: both players at the same time, or two fingers on the same button to add 2. Each finger is tracked separately, so it also works on iPhone, where plain `click` events are unreliable while another finger is down. Sliding a finger off a button before lifting cancels the tap.
 - **Grouped edits.** Taking 4 damage means tapping 4 times. The number changes live and a small badge under it shows the pending total (for example `-4`). After **1.5 seconds** without a tap, the taps are confirmed as a single history entry.
   - Each player has their own pending edit and timer, so both players can tap at the same time without disturbing each other's group.
