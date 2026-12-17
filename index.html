@@ -37,6 +37,10 @@
   #bigStep h3 { margin: 0; font-size: 1.1rem; }
   #bigStep input { font-size: 2rem; width: 100%; padding: .5rem; border-radius: .5rem; border: 2px solid #555; background: #111; color: #fff; text-align: center; user-select: text; -webkit-user-select: text; }
   #bigStep .row { display: flex; gap: .5rem; }
+  #bigStep .seg { display: flex; background: #111; border-radius: 999px; padding: 3px; gap: 3px; }
+  #bigStep .seg button { padding: .5rem; background: transparent; }
+  #bigStep .seg button.on { background: #555; font-weight: 700; }
+  #bigPreview { text-align: center; min-height: 1.4em; opacity: .8; }
   #bigStep button { flex: 1; border: 0; border-radius: 999px; padding: .7rem; background: #444; color: #fff; font-size: 1rem; }
   #bigStep button.ok { background: #2e7d32; }
   #history { position: fixed; inset: 0; z-index: 10; background: #111; color: #fff; display: none; flex-direction: column; padding: env(safe-area-inset-top) 1rem env(safe-area-inset-bottom); }
@@ -75,7 +79,10 @@
 <div id="bigStep">
   <div class="box">
     <h3 id="bigTitle"></h3>
+    <div class="seg" id="segSign"><button data-v="1">Add</button><button data-v="-1">Subtract</button></div>
+    <div class="seg" id="segMode"><button data-v="by">by</button><button data-v="to">to</button></div>
     <input id="bigInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="Amount">
+    <div id="bigPreview"></div>
     <div class="row">
       <button id="bigCancel">Cancel</button>
       <button id="bigOk" class="ok">Apply</button>
@@ -193,23 +200,48 @@
   const HOLD_MS = 500;
   const bigBox = document.getElementById('bigStep');
   const bigInput = document.getElementById('bigInput');
-  let bigTarget = null;   // { i, sign }
+  const bigPreview = document.getElementById('bigPreview');
+  let big = { i: 0, sign: 1, mode: 'by' };
+
+  // Work out the change for the current dialog settings, or null if the input is invalid.
+  //  by: add/subtract N.   to: add up to N (only raises) / subtract down to N (only lowers).
+  function bigDelta() {
+    if (bigInput.value === '') return null;
+    const n = Math.floor(Math.abs(Number(bigInput.value)));
+    if (Number.isNaN(n)) return null;
+    const cur = state.scores[big.i];
+    if (big.mode === 'by') return big.sign * n;
+    return big.sign > 0 ? Math.max(0, n - cur) : -Math.max(0, cur - n);
+  }
+
+  function refreshBig() {
+    document.querySelectorAll('#segSign button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === big.sign));
+    document.querySelectorAll('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === big.mode));
+    document.getElementById('bigTitle').textContent = NAMES[big.i] + ' (now ' + state.scores[big.i] + ')';
+    const d = bigDelta();
+    if (d === null) { bigPreview.textContent = ''; return; }
+    const next = Math.max(0, state.scores[big.i] + d);
+    bigPreview.textContent = next === state.scores[big.i] ? 'No change' : state.scores[big.i] + ' → ' + next;
+  }
 
   function openBig(i, sign) {
     flush();
-    bigTarget = { i, sign };
-    document.getElementById('bigTitle').textContent = NAMES[i] + ': ' + (sign > 0 ? 'add' : 'subtract');
+    big = { i, sign, mode: 'by' };
     bigBox.classList.toggle('flip', i === 0);
     bigInput.value = '';
+    refreshBig();
     bigBox.classList.add('open');
     bigInput.focus();
   }
-  function closeBig() { bigBox.classList.remove('open'); bigInput.blur(); bigTarget = null; }
+  function closeBig() { bigBox.classList.remove('open'); bigInput.blur(); }
   function applyBig() {
-    const n = Math.floor(Math.abs(Number(bigInput.value)));
-    if (bigTarget && n > 0) { change(bigTarget.i, bigTarget.sign * n); flush(); }
+    const d = bigDelta();
+    if (d) { change(big.i, d); flush(); }
     closeBig();
   }
+  document.querySelectorAll('#segSign button').forEach(b => b.addEventListener('click', () => { big.sign = Number(b.dataset.v); refreshBig(); }));
+  document.querySelectorAll('#segMode button').forEach(b => b.addEventListener('click', () => { big.mode = b.dataset.v; refreshBig(); }));
+  bigInput.addEventListener('input', refreshBig);
   document.getElementById('bigCancel').addEventListener('click', closeBig);
   document.getElementById('bigOk').addEventListener('click', applyBig);
   bigInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyBig(); });
