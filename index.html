@@ -219,17 +219,18 @@
   let lastMode = localStorage.getItem(MODE_KEY) === 'to' ? 'to' : 'by';
 
   // Work out the change for the current dialog settings, or null if the input is invalid.
-  //  by: add/subtract N.   to: add up to N (only raises) / subtract down to N (only lowers).
+  //  by: add/subtract N.   to: set the score to exactly N (direction doesn't matter).
   function bigDelta() {
     if (bigInput.value === '') return null;
     const n = Math.floor(Math.abs(Number(bigInput.value)));
     if (Number.isNaN(n)) return null;
     const cur = state.scores[big.i];
     if (big.mode === 'by') return big.sign * n;
-    return big.sign > 0 ? Math.max(0, n - cur) : -Math.max(0, cur - n);
+    return n - cur;
   }
 
   function refreshBig() {
+    document.getElementById('segSign').style.display = big.mode === 'to' ? 'none' : '';
     document.querySelectorAll('#segSign button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === big.sign));
     document.querySelectorAll('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === big.mode));
     document.getElementById('bigTitle').textContent = NAMES[big.i] + ' (now ' + state.scores[big.i] + ')';
@@ -277,8 +278,8 @@
     else if (e.key === 'Delete') press('clear');
     else if (e.key === 'Enter') applyBig();
     else if (e.key === 'Escape') closeBig();
-    else if (e.key === '+') { big.sign = 1; refreshBig(); }
-    else if (e.key === '-') { big.sign = -1; refreshBig(); }
+    else if (e.key === '+' && big.mode === 'by') { big.sign = 1; refreshBig(); }
+    else if (e.key === '-' && big.mode === 'by') { big.sign = -1; refreshBig(); }
     else return;
     e.preventDefault();
   });
