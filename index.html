@@ -241,42 +241,44 @@
 
   // Taps are grouped: wait until the player stops tapping, then log ONE entry (e.g. -4).
   const CONFIRM_MS = 1500;
-  let pending = null;           // { p: playerIndex, d: net change so far }
-  let timer = null;
+  // One pending edit and timer per player, so both players can tap at the same time.
+  const pending = [null, null];   // each: { d: net change so far } or null
+  const timers = [null, null];
 
   function showPending() {
     players.forEach((el, i) => {
       const badge = el.querySelector('.pending');
-      const on = pending && pending.p === i && pending.d !== 0;
-      badge.textContent = on ? (pending.d > 0 ? '+' : '') + pending.d : '';
+      const on = pending[i] && pending[i].d !== 0;
+      badge.textContent = on ? (pending[i].d > 0 ? '+' : '') + pending[i].d : '';
       badge.classList.toggle('show', !!on);
     });
   }
 
-  function flush() {
-    clearTimeout(timer);
-    timer = null;
-    if (pending && pending.d !== 0) {
-      state.history.push({ p: pending.p, d: pending.d, t: Date.now() });
+  function flushPlayer(p) {
+    clearTimeout(timers[p]);
+    timers[p] = null;
+    if (pending[p] && pending[p].d !== 0) {
+      state.history.push({ p, d: pending[p].d, t: Date.now() });
       if (state.history.length > MAX_HISTORY) state.history.shift();
       buzz(25);                                 // an edit was just confirmed
     }
-    pending = null;
+    pending[p] = null;
     showPending();
     save();
   }
 
+  function flush() { flushPlayer(0); flushPlayer(1); }   // confirm everything now
+
   function change(i, d) {
-    if (pending && pending.p !== i) flush();                      // other player tapped: confirm the first
     const next = Math.max(0, state.scores[i] + d);
     if (next === state.scores[i]) return;                         // already at 0, nothing changed
-    pending = pending || { p: i, d: 0 };
-    pending.d += next - state.scores[i];
+    pending[i] = pending[i] || { d: 0 };
+    pending[i].d += next - state.scores[i];
     state.scores[i] = next;
     render();
     showPending();
-    clearTimeout(timer);
-    timer = setTimeout(flush, CONFIRM_MS);
+    clearTimeout(timers[i]);
+    timers[i] = setTimeout(() => flushPlayer(i), CONFIRM_MS);
   }
 
   function undo() {
@@ -414,22 +416,40 @@
   });
   bigBox.addEventListener('click', e => { if (e.target === bigBox) closeBig(); });
 
+  // Each finger is tracked by its pointerId, so several fingers can tap at once (e.g. both players).
+  // A tap counts on release; holding 0.5s opens the number box instead.
+  // Lifting a finger after a hold makes the browser send a click to whatever is now under it
+  // (the number box). Swallow clicks on the box for a moment after a hold ends.
+  let ghostUntil = 0;
+  bigBox.addEventListener('click', e => {
+    if (Date.now() < ghostUntil) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
   function wireZone(el, i, sign) {
-    let hold = null, held = false;
-    const cancel = () => { clearTimeout(hold); hold = null; };
-    el.addEventListener('pointerdown', () => {
-      held = false;
-      if (sign < 0 && state.scores[i] === 0) return;   // nothing to subtract at 0: no hold menu either
-      hold = setTimeout(() => { held = true; hold = null; buzz(40); openBig(i, sign); }, HOLD_MS);
+    const touches = new Map();                       // pointerId -> { timer, held }
+    const blocked = () => sign < 0 && state.scores[i] === 0;   // nothing to subtract at 0
+    const drop = id => { const t = touches.get(id); if (t) { clearTimeout(t.timer); touches.delete(id); } };
+
+    el.addEventListener('pointerdown', e => {
+      const t = { held: false, timer: null };
+      if (!blocked()) {
+        t.timer = setTimeout(() => { t.held = true; t.timer = null; buzz(40); openBig(i, sign); }, HOLD_MS);
+      }
+      touches.set(e.pointerId, t);
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, cancel));
-    el.addEventListener('contextmenu', e => e.preventDefault());
-    el.addEventListener('click', () => {
-      if (held) { held = false; return; }     // the hold already opened the dialog
-      if (sign < 0 && state.scores[i] === 0) return;   // can't go below 0: not a valid tap, no buzz
+    el.addEventListener('pointerup', e => {
+      const t = touches.get(e.pointerId);
+      if (!t) return;
+      drop(e.pointerId);
+      if (t.held) { ghostUntil = Date.now() + 600; return; }
+      if (blocked()) return;
+      const r = el.getBoundingClientRect();          // finger slid off the button before lifting: not a tap
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
       buzz(15);
       change(i, sign);
     });
+    el.addEventListener('pointercancel', e => drop(e.pointerId));
+    el.addEventListener('contextmenu', e => e.preventDefault());
   }
   players.forEach((p, i) => {
     wireZone(p.querySelector('.inc'), i, 1);
@@ -446,7 +466,7 @@
   document.getElementById('reset').addEventListener('click', () => { flush(); buzz(20); resetBox.classList.add('open'); });
   document.getElementById('resetCancel').addEventListener('click', closeReset);
   document.getElementById('resetOk').addEventListener('click', () => {
-    clearTimeout(timer); pending = null;
+    timers.forEach(clearTimeout); pending[0] = pending[1] = null;
     state = { scores: [0, 0], history: [] };
     render(); showPending(); closeReset(); buzz(40);
   });
