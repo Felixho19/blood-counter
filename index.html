@@ -67,6 +67,40 @@
   .card .total { opacity: .7; margin-left: .4rem; }
   .card .time { display: block; opacity: .5; font-size: .75rem; }
   #log .empty { display: block; text-align: center; opacity: .5; padding: 2rem 0; }
+
+  /* ---- Adapting the number box to other screen shapes ---- */
+  /* Short portrait screens (small phones): tighten the keypad */
+  @media (max-height: 700px) {
+    #bigStep .box { padding: .75rem; gap: .5rem; }
+    #bigStep input { font-size: 1.6rem; padding: .3rem; }
+    #bigStep .pad { gap: .35rem; }
+    #bigStep .pad button { padding: .5rem 0; font-size: 1.25rem; }
+    #bigStep .row button { padding: .55rem; }
+  }
+  /* Landscape / very short screens: controls on the left, keypad on the right */
+  @media (max-height: 520px) {
+    #bigStep .box {
+      width: min(94vw, 680px); display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; row-gap: .4rem;
+      grid-template-areas: "title pad" "seg pad" "input pad" "preview pad" "row pad"; align-content: center;
+    }
+    #bigStep h3 { grid-area: title; }
+    #bigStep #segAction { grid-area: seg; }
+    #bigStep #bigInput { grid-area: input; }
+    #bigStep .pad { grid-area: pad; align-self: stretch; }
+    #bigStep #bigPreview { grid-area: preview; min-height: 1.2em; }
+    #bigStep .row { grid-area: row; }
+    #bigStep .pad button { padding: .3rem 0; font-size: 1.15rem; }
+  }
+  /* Tablets (iPad): a larger box with bigger touch targets */
+  @media (min-width: 700px) and (min-height: 740px) {
+    #bigStep .box { width: 460px; padding: 1.5rem; gap: 1rem; }
+    #bigStep h3 { font-size: 1.4rem; }
+    #bigStep .seg button { font-size: 1.05rem; padding: .7rem .2rem; }
+    #bigStep input { font-size: 2.6rem; }
+    #bigStep .pad button { font-size: 2rem; padding: 1.1rem 0; }
+    #bigStep .row button { font-size: 1.2rem; padding: .9rem; }
+    #bigPreview { font-size: 1.2rem; }
+  }
 </style>
 </head>
 <body>

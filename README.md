@@ -38,7 +38,7 @@ A minimal two-player life/blood counter for one phone, built as an installable P
 
 On Android (Chrome), use the menu, then **Install app**.
 
-Tip: iOS ignores the manifest's orientation setting, so turn on portrait lock if the layout rotates.
+Screen sizes: the app works in portrait and landscape on phones and iPads. iOS ignores the manifest's orientation setting, so use the iOS portrait lock if you want to stop it rotating. The number box adapts to the screen: a compact keypad on small phones, controls and keypad side by side in landscape, and a larger box with bigger buttons on iPad.
 
 ## Project layout
 
