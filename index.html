@@ -17,7 +17,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   html, body { margin: 0; height: 100%; background: #111; font-family: system-ui, sans-serif; overflow: hidden; touch-action: manipulation; }
   .app { display: flex; flex-direction: column; height: 100%; }
-  .player { position: relative; flex: 1; display: flex; color: #f4f4f4; }
+  .player { --strip: 11vmin; position: relative; flex: 1; display: flex; color: #f4f4f4; }
   .player.p1 { background: #b45309; transform: rotate(180deg); } /* 2-player mode: top player faces the other way */
   body.single .player.p1 { transform: none; }                       /* 1-player mode: everything faces the same way */
   .player.p2 { background: #0e7490; }
@@ -26,8 +26,8 @@
   .zone.inc { justify-content: flex-end; }
   .zone { -webkit-touch-callout: none; }
   .zone:active { background: rgba(255,255,255,.12); }
-  .count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(calc(var(--fs, 42) * 1vmin), calc(var(--fs, 42) * .85vh)); font-weight: 800; letter-spacing: -.02em; pointer-events: none; }
-  .pending { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; font-size: 7vmin; font-weight: 600; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .count { position: absolute; inset: var(--strip) 0; display: flex; align-items: center; justify-content: center; font-size: min(calc(var(--fs, 42) * 1vmin), calc(var(--fs, 42) * .85vh), calc((50vh - 2 * var(--strip)) * var(--fs, 42) / 50)); font-weight: 800; letter-spacing: -.02em; pointer-events: none; }
+  .pending { position: absolute; left: 0; right: 0; bottom: 0; height: var(--strip); display: flex; align-items: center; justify-content: center; font-size: 7vmin; line-height: 1; font-weight: 600; opacity: 0; transition: opacity .15s; pointer-events: none; }
   .pending.show { opacity: .9; }
   .divider { height: 3px; background: #000; }
   .controls { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; gap: .5rem; }
