@@ -17,7 +17,7 @@ A minimal two-player life/blood counter for one phone, built as an installable P
   - **Remembered choice:** if you last used **Set to**, the box opens on it next time, even after closing the app, so repeated big jumps need fewer taps. Otherwise it opens on Add by or Subtract by, matching the side you held.
   - **Add by / Subtract by**: change the score by that amount. *Subtract by 4* takes 4 off.
   - **Set to**: set the score to exactly that number, whether that raises or lowers it. The history logs the difference.
-- **Starts at 0 and never goes below 0.**
+- **Starts at 0 and never goes below 0.** Tapping or holding the subtract side at 0 does nothing: no change, no vibration and no number box.
 - **Grouped edits.** Taking 4 damage means tapping 4 times. The number changes live and a small badge under it shows the pending total (for example `-4`). After **1.5 seconds** without a tap, the taps are confirmed as a single history entry.
   - If the other player taps first, the first player's edit is confirmed immediately.
   - Taps that cancel out (+1 then -1) leave no entry.

@@ -354,6 +354,7 @@
     const cancel = () => { clearTimeout(hold); hold = null; };
     el.addEventListener('pointerdown', () => {
       held = false;
+      if (sign < 0 && state.scores[i] === 0) return;   // nothing to subtract at 0: no hold menu either
       hold = setTimeout(() => { held = true; hold = null; buzz(40); openBig(i, sign); }, HOLD_MS);
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, cancel));
