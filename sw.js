@@ -1,6 +1,6 @@
 // Network-first: always try to get the latest files, fall back to cache when offline.
 // Bump CACHE on each release to clear old caches.
-const CACHE = 'blood-counter-v4';
+const CACHE = 'blood-counter-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
