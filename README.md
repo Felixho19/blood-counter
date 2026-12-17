@@ -47,7 +47,7 @@ Tip: iOS ignores the manifest's orientation setting, so turn on portrait lock if
 | `index.html` | The whole app: markup, styles and logic |
 | `manifest.webmanifest` | PWA metadata: name, icons, standalone display |
 | `sw.js` | Service worker: network-first with an offline cache fallback |
-| `icon.svg`, `icon-*.png` | App icons, including a maskable one for Android |
+| `icons/` | App icons: SVG source, PNGs for iOS and Android, and a maskable one for Android |
 | `docs/` | README screenshots |
 
 ## Run locally
