@@ -24,6 +24,8 @@
   .zone.inc { justify-content: flex-end; }
   .zone:active { background: rgba(255,255,255,.12); }
   .count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22vmin; font-weight: 700; pointer-events: none; }
+  .pending { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; font-size: 7vmin; font-weight: 600; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .pending.show { opacity: .9; }
   .divider { height: 3px; background: #000; }
   .controls { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; gap: .5rem; }
   .controls button { border: 0; border-radius: 999px; padding: .5rem 1rem; background: #000a; color: #fff; font-size: .9rem; }
@@ -47,11 +49,13 @@
   <div class="player p1" data-i="0">
     <div class="zone dec">−</div><div class="zone inc">+</div>
     <div class="count">0</div>
+    <div class="pending"></div>
   </div>
   <div class="divider"></div>
   <div class="player p2" data-i="1">
     <div class="zone dec">−</div><div class="zone inc">+</div>
     <div class="count">0</div>
+    <div class="pending"></div>
   </div>
   <div class="controls">
     <button id="historyBtn">History</button>
@@ -92,16 +96,47 @@
     save();
   }
 
+  // Taps are grouped: wait until the player stops tapping, then log ONE entry (e.g. -4).
+  const CONFIRM_MS = 1500;
+  let pending = null;           // { p: playerIndex, d: net change so far }
+  let timer = null;
+
+  function showPending() {
+    players.forEach((el, i) => {
+      const badge = el.querySelector('.pending');
+      const on = pending && pending.p === i && pending.d !== 0;
+      badge.textContent = on ? (pending.d > 0 ? '+' : '') + pending.d : '';
+      badge.classList.toggle('show', !!on);
+    });
+  }
+
+  function flush() {
+    clearTimeout(timer);
+    timer = null;
+    if (pending && pending.d !== 0) {
+      state.history.push({ p: pending.p, d: pending.d, t: Date.now() });
+      if (state.history.length > MAX_HISTORY) state.history.shift();
+    }
+    pending = null;
+    showPending();
+    save();
+  }
+
   function change(i, d) {
+    if (pending && pending.p !== i) flush();                      // other player tapped: confirm the first
     const next = Math.max(0, state.scores[i] + d);
     if (next === state.scores[i]) return;                         // already at 0, nothing changed
-    state.history.push({ p: i, d: next - state.scores[i], t: Date.now() });
-    if (state.history.length > MAX_HISTORY) state.history.shift();
+    pending = pending || { p: i, d: 0 };
+    pending.d += next - state.scores[i];
     state.scores[i] = next;
     render();
+    showPending();
+    clearTimeout(timer);
+    timer = setTimeout(flush, CONFIRM_MS);
   }
 
   function undo() {
+    flush();
     const last = state.history.pop();
     if (!last) return;
     state.scores[last.p] -= last.d;
@@ -139,12 +174,12 @@
     p.querySelector('.dec').addEventListener('click', () => change(i, -1));
   });
 
-  document.getElementById('historyBtn').addEventListener('click', () => { renderLog(); panel.classList.add('open'); });
+  document.getElementById('historyBtn').addEventListener('click', () => { flush(); renderLog(); panel.classList.add('open'); });
   document.getElementById('close').addEventListener('click', () => panel.classList.remove('open'));
   undoBtn.addEventListener('click', undo);
 
   document.getElementById('reset').addEventListener('click', () => {
-    if (confirm('Reset both counters to 0 and clear history?')) { state = { scores: [0, 0], history: [] }; render(); }
+    if (confirm('Reset both counters to 0 and clear history?')) { clearTimeout(timer); pending = null; state = { scores: [0, 0], history: [] }; render(); showPending(); }
   });
 
   render();
@@ -156,6 +191,10 @@
   }
   keepAwake();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+  // Don't lose an unconfirmed edit if the app is closed or backgrounded
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  addEventListener('pagehide', flush);
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
