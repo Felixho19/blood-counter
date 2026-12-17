@@ -1,6 +1,6 @@
 {
-  "name": "Blood Counter",
-  "short_name": "Blood",
+  "name": "Simple Blood Counter",
+  "short_name": "Simple Blood Counter",
   "description": "Simple 2-player blood counter",
   "start_url": "./index.html",
   "scope": "./",
