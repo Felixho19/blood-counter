@@ -2,7 +2,7 @@
 
 A minimal two-player life/blood counter for one phone, built as an installable PWA. Plain HTML, CSS and JavaScript, with no build step and no dependencies.
 
-**Live app:** https://felixmhho.github.io/blood-counter/
+**Live app:** https://felixho19.github.io/blood-counter/
 
 | Counting | History |
 | :---: | :---: |
